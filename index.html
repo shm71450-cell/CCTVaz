@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>كاميرات المراقبة - نظام الضمان</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body { background: #0a0a0f; color: #e8e8e8; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; min-height: 100vh; }
+
+/* LOGIN */
+#login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+.login-box { background: #0d0d18; border: 1px solid #1e1e30; border-radius: 24px; padding: 36px 28px; text-align: center; max-width: 360px; width: 100%; }
+.login-icon { font-size: 56px; margin-bottom: 14px; }
+.login-title { font-size: 22px; font-weight: bold; color: #fff; margin-bottom: 8px; }
+.login-sub { color: #888; font-size: 13px; margin-bottom: 28px; line-height: 1.6; }
+.login-divider { display: flex; align-items: center; gap: 10px; margin: 16px 0; color: #555; font-size: 12px; }
+.login-divider::before, .login-divider::after { content: ''; flex: 1; height: 1px; background: #2a2a2a; }
+.google-btn { background: #fff; color: #000; border: none; border-radius: 12px; padding: 13px 20px; font-size: 15px; font-weight: bold; cursor: pointer; width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; font-family: inherit; margin-bottom: 12px; }
+.phone-section { text-align: right; }
+.phone-label { color: #aaa; font-size: 13px; margin-bottom: 8px; display: block; }
+.phone-row { display: flex; gap: 8px; margin-bottom: 10px; }
+.phone-input { flex: 1; background: #111; border: 1px solid #2a2a2a; border-radius: 10px; padding: 12px 14px; color: #fff; font-size: 14px; outline: none; font-family: inherit; direction: ltr; text-align: left; }
+.phone-input:focus { border-color: #00e676; }
+.send-otp-btn { background: #00e676; border: none; color: #000; padding: 12px 16px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 13px; font-family: inherit; white-space: nowrap; }
+.send-otp-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.otp-row { display: flex; gap: 8px; }
+.otp-input { flex: 1; background: #111; border: 1px solid #2a2a2a; border-radius: 10px; padding: 12px 14px; color: #fff; font-size: 18px; outline: none; font-family: inherit; direction: ltr; text-align: center; letter-spacing: 6px; }
+.otp-input:focus { border-color: #00e676; }
+.verify-btn { background: #00e676; border: none; color: #000; padding: 12px 16px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 13px; font-family: inherit; }
+#recaptcha-container { margin: 8px 0; }
+.login-error { color: #ff4444; font-size: 12px; margin-top: 8px; display: none; }
+
+/* ROLE SELECTION */
+#role-screen { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 24px; }
+.role-box { background: #0d0d18; border: 1px solid #1e1e30; border-radius: 24px; padding: 36px 28px; text-align: center; max-width: 360px; width: 100%; }
+.role-title { font-size: 20px; font-weight: bold; color: #fff; margin-bottom: 8px; }
+.role-sub { color: #888; font-size: 13px; margin-bottom: 24px; }
+.role-btn { width: 100%; padding: 16px; border-radius: 14px; border: 1px solid; cursor: pointer; font-size: 16px; font-weight: bold; font-family: inherit; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.role-admin { background: rgba(124,77,255,0.1); border-color: #7c4dff; color: #7c4dff; }
+.role-client { background: rgba(0,230,118,0.1); border-color: #00e676; color: #00e676; }
+.role-pending { background: rgba(255,170,0,0.1); border-color: #ffaa00; color: #ffaa00; font-size: 13px; padding: 12px; cursor: default; }
+
+/* APP */
+#app { display: none; }
+header { background: #0d0d18; border-bottom: 1px solid #1e1e30; position: sticky; top: 0; z-index: 100; }
+.header-top { max-width: 640px; margin: 0 auto; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; }
+.logo { display: flex; align-items: center; gap: 8px; }
+.logo-icon { font-size: 22px; }
+.logo-title { font-size: 14px; font-weight: bold; color: #fff; }
+.logo-sub { font-size: 10px; color: #888; }
+.header-right { display: flex; align-items: center; gap: 8px; }
+#user-avatar { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #00e676; display: none; }
+#user-name { font-size: 11px; color: #aaa; max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.role-badge { padding: 3px 8px; border-radius: 10px; font-size: 10px; font-weight: bold; }
+.role-badge.admin { background: rgba(124,77,255,0.2); color: #7c4dff; border: 1px solid #7c4dff; }
+.role-badge.client { background: rgba(0,230,118,0.1); color: #00e676; border: 1px solid #00e676; }
+.logout-btn { background: transparent; border: 1px solid #333; color: #888; padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 11px; font-family: inherit; }
+.nav-row { max-width: 640px; margin: 0 auto; padding: 0 16px 10px; display: flex; gap: 6px; flex-wrap: wrap; }
+.nav-btn { background: transparent; border: 1px solid #333; color: #bbb; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-family: inherit; }
+.nav-btn.active { background: #1a1a2e; border-color: #00e676; color: #00e676; }
+.nav-btn-add { background: #00e676; border: none; color: #000; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px; font-family: inherit; }
+.nav-btn-purple { background: #7c4dff; border: none; color: #fff; padding: 6px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 12px; font-family: inherit; }
+
+main { max-width: 640px; margin: 0 auto; padding: 16px; }
+.view { display: none; }
+.view.active { display: block; }
+#toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); padding: 12px 24px; border-radius: 30px; font-weight: bold; z-index: 9999; font-size: 14px; display: none; white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,0.5); }
+
+/* HOME */
+.hero { text-align: center; padding: 20px 0 14px; }
+.hero-icon { font-size: 48px; margin-bottom: 10px; }
+.hero-title { font-size: 20px; font-weight: bold; color: #fff; margin-bottom: 6px; }
+.hero-sub { color: #888; font-size: 13px; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0; }
+.stat-card { background: #0d0d18; border: 1px solid #1e1e30; border-radius: 14px; padding: 16px; text-align: center; cursor: pointer; }
+.stat-num { font-size: 30px; font-weight: bold; color: #fff; }
+.stat-label { color: #888; font-size: 12px; margin-top: 4px; }
+.stat-card.green { border-color: #00e676; } .stat-card.green .stat-num { color: #00e676; }
+.stat-card.orange { border-color: #ffaa00; } .stat-card.orange .stat-num { color: #ffaa00; }
+.stat-card.red { border-color: #ff4444; } .stat-card.red .stat-num { color: #ff4444; }
+.stat-card.purple { border-color: #7c4dff; } .stat-card.purple .stat-num { color: #7c4dff; }
+.revenue-card { background: linear-gradient(135deg, #002a0f, #001a08); border: 1px solid #00e676; border-radius: 14px; padding: 16px 24px; text-align: center; margin-bottom: 16px; }
+.revenue-label { color: #888; font-size: 13px; margin-bottom: 6px; }
+.revenue-value { font-size: 24px; font-weight: bold; color: #00e676; }
+.big-btn { background: #00e676; border: none; color: #000; padding: 14px; border-radius: 12px; cursor: pointer; font-weight: bold; font-size: 16px; font-family: inherit; width: 100%; }
+
+/* FORM */
+.page-title { font-size: 18px; font-weight: bold; color: #fff; margin-bottom: 14px; }
+.form-box { background: #0d0d18; border: 1px solid #1e1e30; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.price-tag { background: #002a0f; border: 1px solid #00e676; border-radius: 10px; padding: 10px 16px; color: #00e676; font-weight: bold; text-align: center; font-size: 14px; }
+label { color: #aaa; font-size: 13px; }
+input[type=text], input[type=tel], input[type=number], input[type=date], textarea, select {
+  background: #111; border: 1px solid #2a2a2a; border-radius: 8px; padding: 10px 14px;
+  color: #fff; font-size: 14px; outline: none; width: 100%; font-family: inherit; direction: rtl; }
+input:focus, textarea:focus, select:focus { border-color: #00e676; }
+textarea { min-height: 80px; resize: vertical; }
+.warranty-preview { background: #001a08; border: 1px solid #00e676; border-radius: 8px; padding: 10px 14px; color: #00e676; font-size: 13px; display: none; }
+.form-btns { display: flex; gap: 10px; margin-top: 6px; }
+.submit-btn { flex: 1; background: #00e676; border: none; color: #000; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 15px; font-family: inherit; }
+.submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.cancel-btn { flex: 1; background: transparent; border: 1px solid #444; color: #bbb; padding: 12px; border-radius: 10px; cursor: pointer; font-size: 15px; font-family: inherit; }
+.purple-btn { flex: 1; background: #7c4dff; border: none; color: #fff; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: bold; font-size: 15px; font-family: inherit; }
+
+/* LIST */
+.search-input { width: 100%; background: #111; border: 1px solid #2a2a2a; border-radius: 10px; padding: 11px 16px; color: #fff; font-size: 14px; margin-bottom: 10px; outline: none; direction: rtl; font-family: inherit; }
+.filter-row { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.filter-btn { background: #111; border: 1px solid #2a2a2a; color: #888; padding: 6px 12px; border-radius: 20px; cursor: pointer; font-size: 12px; font-family: inherit; }
+.filter-btn.active { background: #1a1a2e; border-color: #00e676; color: #00e676; }
+.client-list { display: flex; flex-direction: column; gap: 10px; }
+.client-card { background: #0d0d18; border: 1px solid #1e1e30; border-radius: 14px; padding: 14px; cursor: pointer; }
+.client-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: #1a1a2e; border: 2px solid #00e676; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: bold; color: #00e676; flex-shrink: 0; }
+.client-info { flex: 1; min-width: 0; }
+.client-name { font-weight: bold; font-size: 14px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.client-phone { color: #888; font-size: 12px; }
+.client-addr { color: #666; font-size: 11px; }
+.status-badge { padding: 3px 8px; border-radius: 20px; font-size: 10px; font-weight: bold; border: 1px solid; flex-shrink: 0; white-space: nowrap; }
+.client-card-bottom { display: flex; gap: 14px; color: #666; font-size: 12px; }
+.empty-state { text-align: center; padding: 50px 20px; color: #555; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.empty-icon { font-size: 44px; }
+
+/* DETAIL */
+.back-btn { background: transparent; border: none; color: #00e676; cursor: pointer; font-size: 15px; padding: 4px 0; margin-bottom: 14px; font-family: inherit; display: block; }
+.detail-card { background: #0d0d18; border: 1px solid #1e1e30; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+.detail-header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+.detail-avatar { width: 50px; height: 50px; border-radius: 50%; background: #1a1a2e; border: 2px solid #00e676; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: bold; color: #00e676; flex-shrink: 0; }
+.detail-name { font-size: 18px; font-weight: bold; color: #fff; }
+.detail-phone { color: #888; font-size: 13px; }
+.status-badge-lg { padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; border: 1px solid; margin-right: auto; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.detail-item { background: #111; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px; }
+.detail-item.full { grid-column: 1 / -1; }
+.detail-lbl { color: #666; font-size: 11px; }
+.detail-val { color: #ddd; font-size: 13px; }
+.detail-val.green { color: #00e676; font-weight: bold; }
+.service-section { background: #0d0d18; border: 1px solid #1e1e30; border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+.section-title { font-size: 14px; font-weight: bold; color: #fff; margin-bottom: 12px; }
+.service-row { display: flex; gap: 8px; }
+.service-input { flex: 1; background: #111; border: 1px solid #2a2a2a; border-radius: 8px; padding: 10px 12px; color: #fff; font-size: 13px; outline: none; direction: rtl; font-family: inherit; }
+.service-btn { background: #00e676; border: none; color: #000; padding: 10px 16px; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: inherit; flex-shrink: 0; }
+.history-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.history-title { color: #888; font-size: 12px; margin-bottom: 4px; }
+.history-item { background: #111; border-radius: 8px; padding: 10px 12px; }
+.history-date { color: #555; font-size: 11px; margin-bottom: 3px; }
+.history-note { color: #ccc; font-size: 13px; }
+.delete-btn { background: transparent; border: 1px solid #ff4444; color: #ff4444; padding: 12px; border-radius: 10px; cursor: pointer; font-size: 14px; font-family: inherit; width: 100%; margin-bottom: 20px; }
+
+/* MAINTENANCE REQUESTS */
+.req-card { background: #0d0d18; border: 1px solid #1e1e30; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+.req-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; gap: 8px; }
+.req-client { font-weight: bold; font-size: 14px; color: #fff; }
+.req-phone { color: #888; font-size: 12px; }
+.req-date { color: #555; font-size: 11px; margin-top: 2px; }
+.req-desc { color: #ccc; font-size: 13px; margin-bottom: 10px; line-height: 1.5; }
+.req-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.req-btn { padding: 6px 14px; border-radius: 8px; border: 1px solid; cursor: pointer; font-size: 12px; font-weight: bold; font-family: inherit; }
+.req-btn.pending { background: rgba(255,170,0,0.1); border-color: #ffaa00; color: #ffaa00; }
+.req-btn.inprogress { background: rgba(0,188,212,0.1); border-color: #00bcd4; color: #00bcd4; }
+.req-btn.done { background: rgba(0,230,118,0.1); border-color: #00e676; color: #00e676; }
+.req-status { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: bold; border: 1px solid; white-space: nowrap; }
+
+/* ADMIN MANAGEMENT */
+.admin-card { background: #0d0d18; border: 1px solid #1e1e30; border-radius: 14px; padding: 14px; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; }
+.admin-avatar { width: 40px; height: 40px; border-radius: 50%; background: rgba(124,77,255,0.2); border: 2px solid #7c4dff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: bold; color: #7c4dff; flex-shrink: 0; }
+.admin-info { flex: 1; }
+.admin-name { font-weight: bold; font-size: 14px; color: #fff; }
+.admin-email { color: #888; font-size: 12px; }
+.admin-you { color: #00e676; font-size: 11px; }
+.admin-del { background: transparent; border: 1px solid #ff4444; color: #ff4444; padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; font-family: inherit; }
+
+/* CLIENT VIEW */
+.my-req-card { background: #0d0d18; border: 1px solid #1e1e30; border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+.my-req-title { font-weight: bold; font-size: 14px; color: #fff; margin-bottom: 6px; }
+.my-req-desc { color: #888; font-size: 13px; margin-bottom: 10px; }
+.my-req-status { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; border: 1px solid; }
+.my-req-date { color: #555; font-size: 11px; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div id="toast"></div>
+<div id="recaptcha-container"></div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <!-- الشعار -->
+    <div style="margin-bottom:16px;display:flex;justify-content:center">
+      <div style="width:80px;height:80px;background:#000;border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(0,230,118,0.2)">
+        <svg width="54" height="54" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="10" y="10" width="80" height="80" rx="14" ry="14" fill="#fff" transform="rotate(45 50 50)"/>
+          <rect x="14" y="14" width="72" height="72" rx="11" ry="11" fill="#000" transform="rotate(45 50 50)"/>
+          <circle cx="50" cy="50" r="18" fill="none" stroke="#fff" stroke-width="7"/>
+          <circle cx="50" cy="50" r="8" fill="#fff"/>
+          <circle cx="55" cy="45" r="3" fill="#000"/>
+        </svg>
+      </div>
+    </div>
+    <div class="login-title" style="font-size:20px">العدسة</div>
+    <div style="color:#00e676;font-size:11px;margin-bottom:4px;letter-spacing:1px">AL-ADASA</div>
+    <div class="login-sub">خدمة عملاء كاميرات المراقبة<br>سجّل دخولك للمتابعة</div>
+    <button class="google-btn" id="google-btn" onclick="loginWithGoogle()">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      تسجيل الدخول بـ Google
+    </button>
+    <button class="google-btn" id="google-btn2" onclick="loginWithGoogleNew()" style="background:#f8f8f8;margin-top:-4px">
+      <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+      تسجيل بحساب Google آخر
+    </button>
+    <div class="login-divider">أو</div>
+    <div class="phone-section">
+      <span class="phone-label">تسجيل الدخول برقم الهاتف</span>
+      <div id="phone-step1">
+        <div class="phone-row">
+          <input class="phone-input" type="tel" id="phone-input" placeholder="+964XXXXXXXXX">
+          <button class="send-otp-btn" id="send-otp-btn" onclick="sendOTP()">إرسال</button>
+        </div>
+      </div>
+      <div id="phone-step2" style="display:none">
+        <div class="otp-row">
+          <input class="otp-input" type="number" id="otp-input" placeholder="------" maxlength="6">
+          <button class="verify-btn" onclick="verifyOTP()">تحقق</button>
+        </div>
+        <div style="color:#888;font-size:12px;margin-top:6px;text-align:center">
+          تم إرسال رمز لـ <span id="phone-display"></span>
+          <span onclick="resetPhone()" style="color:#00e676;cursor:pointer;margin-right:6px">تغيير</span>
+        </div>
+      </div>
+      <div class="login-error" id="login-error"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ROLE SELECTION -->
+<div id="role-screen">
+  <div class="role-box">
+    <div style="font-size:48px;margin-bottom:14px">👋</div>
+    <div class="role-title">أهلاً <span id="role-username"></span></div>
+    <div class="role-sub">اختر طريقة الدخول</div>
+    <button class="role-btn role-admin" id="admin-role-btn" onclick="enterAsAdmin()" style="display:none">
+      👑 دخول كأدمن
+    </button>
+    <button class="role-btn role-client" onclick="enterAsClient()">
+      👤 دخول كزبون
+    </button>
+    <div class="role-btn role-pending" id="pending-msg" style="display:none">
+      ⏳ طلبك كأدمن قيد المراجعة
+    </div>
+    <div style="margin-top:16px">
+      <button onclick="doLogout()" style="background:transparent;border:none;color:#555;font-size:12px;cursor:pointer;font-family:inherit">تسجيل خروج</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header>
+    <div class="header-top">
+      <div class="logo">
+        <div style="width:32px;height:32px;background:#000;border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+          <svg width="22" height="22" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="10" y="10" width="80" height="80" rx="14" ry="14" fill="#fff" transform="rotate(45 50 50)"/>
+            <rect x="14" y="14" width="72" height="72" rx="11" ry="11" fill="#000" transform="rotate(45 50 50)"/>
+            <circle cx="50" cy="50" r="18" fill="none" stroke="#fff" stroke-width="7"/>
+            <circle cx="50" cy="50" r="8" fill="#fff"/>
+            <circle cx="55" cy="45" r="3" fill="#000"/>
+          </svg>
+        </div>
+        <div>
+          <div class="logo-title">العدسة</div>
+          <div class="logo-sub">خدمة عملاء كاميرات المراقبة</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <img id="user-avatar" src="" alt="">
+        <span id="user-name"></span>
+        <span id="role-badge-display" class="role-badge"></span>
+        <button class="logout-btn" onclick="doLogout()">خروج</button>
+      </div>
+    </div>
+    <div class="nav-row" id="nav-row"></div>
+  </header>
+  <main id="main-content"></main>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, RecaptchaVerifier, signInWithPhoneNumber }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { getFirestore, collection, doc, addDoc, deleteDoc, getDoc, setDoc, getDocs, query, orderBy, onSnapshot, updateDoc, where }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBpWzvrx2zCp3bsOwieaDn6Ed9zlyT9poI",
+  authDomain: "cctv-az.firebaseapp.com",
+  projectId: "cctv-az",
+  storageBucket: "cctv-az.firebasestorage.app",
+  messagingSenderId: "22431552819",
+  appId: "1:22431552819:web:dbed7658ade738fa369a46",
+  measurementId: "G-6BQ17MGQN2"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const googleProvider = new GoogleAuthProvider();
+
+let currentUser = null;
+let currentRole = null; // 'admin' or 'client'
+let clients = [];
+let selectedId = null;
+let currentFilter = 'all';
+let confirmationResult = null;
+const PRICE = 100000;
+const SUPER_ADMIN_EMAIL = "shm71450@gmail.com"; // بريدك الإلكتروني كأدمن رئيسي
+
+// ---- AUTH ----
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+  if (user) {
+    document.getElementById('login-screen').style.display = 'none';
+    await showRoleScreen(user);
+  } else {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('role-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'none';
+    currentRole = null;
+  }
+});
+
+async function showRoleScreen(user) {
+  const name = user.displayName || user.phoneNumber || user.email || 'مستخدم';
+
+  // تسجيل كل مستخدم في قاعدة البيانات تلقائياً
+  await setDoc(doc(db, 'users', user.uid), {
+    uid: user.uid, name,
+    email: user.email || '',
+    phone: user.phoneNumber || '',
+    photoURL: user.photoURL || '',
+    lastLogin: new Date().toISOString(),
+    createdAt: new Date().toISOString()
+  }, { merge: true });
+
+  // Auto-detect: super admin emails go directly as admin
+  const adminEmails = [SUPER_ADMIN_EMAIL];
+  
+  if (adminEmails.includes(user.email)) {
+    const adminDoc = await getDoc(doc(db, 'admins', user.uid));
+    if (!adminDoc.exists()) {
+      await setDoc(doc(db, 'admins', user.uid), {
+        uid: user.uid, name, email: user.email,
+        status: 'approved', createdAt: new Date().toISOString()
+      });
+    }
+    currentRole = 'admin';
+    buildApp();
+    return;
+  }
+
+  const adminDoc = await getDoc(doc(db, 'admins', user.uid));
+  if (adminDoc.exists() && adminDoc.data().status === 'approved') {
+    currentRole = 'admin';
+    buildApp();
+    return;
+  }
+
+  currentRole = 'client';
+  buildApp();
+}
+
+window.enterAsAdmin = () => { currentRole = 'admin'; buildApp(); };
+window.enterAsClient = () => { currentRole = 'client'; buildApp(); };
+
+function buildApp() {
+  document.getElementById('role-screen').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+
+  const user = currentUser;
+  const name = user.displayName || user.phoneNumber || user.email || 'مستخدم';
+  document.getElementById('user-name').textContent = name.split(' ')[0];
+  if (user.photoURL) {
+    document.getElementById('user-avatar').src = user.photoURL;
+    document.getElementById('user-avatar').style.display = 'block';
+  }
+
+  const badge = document.getElementById('role-badge-display');
+  if (currentRole === 'admin') {
+    badge.textContent = '👑 أدمن';
+    badge.className = 'role-badge admin';
+    buildAdminNav();
+    buildAdminMain();
+    showAdminView('home');
+  } else {
+    badge.textContent = '👤 زبون';
+    badge.className = 'role-badge client';
+    buildClientNav();
+    buildClientMain();
+    showClientView('my-requests');
+  }
+}
+
+// ==================== ADMIN ====================
+function buildAdminNav() {
+  document.getElementById('nav-row').innerHTML = `
+    <button class="nav-btn active" id="nav-home" onclick="showAdminView('home')">الرئيسية</button>
+    <button class="nav-btn" id="nav-list" onclick="showAdminView('list')">العملاء</button>
+    <button class="nav-btn" id="nav-users" onclick="showAdminView('users')">👥 المستخدمون</button>
+    <button class="nav-btn" id="nav-requests" onclick="showAdminView('requests')">🔧 الطلبات</button>
+    <button class="nav-btn" id="nav-messages" onclick="showAdminView('messages')">💬 رسائل</button>
+    <button class="nav-btn" id="nav-admins" onclick="showAdminView('admins')">👑 الأدمن</button>
+    <button class="nav-btn-add" onclick="showAdminView('add')">+ إضافة</button>
+  `;
+}
+
+function buildAdminMain() {
+  document.getElementById('main-content').innerHTML = `
+    <!-- HOME -->
+    <div class="view active" id="view-home">
+      <div class="hero">
+        <div class="hero-icon">🎥</div>
+        <div class="hero-title">لوحة تحكم الأدمن</div>
+        <div class="hero-sub">إدارة عقود الضمان السنوية — 100,000 دج</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card" onclick="showAdminView('list')"><div class="stat-num" id="stat-total">0</div><div class="stat-label">إجمالي العملاء</div></div>
+        <div class="stat-card green" onclick="filterAndGo('active')"><div class="stat-num" id="stat-active">0</div><div class="stat-label">ضمان ساري</div></div>
+        <div class="stat-card orange" onclick="filterAndGo('expiring')"><div class="stat-num" id="stat-expiring">0</div><div class="stat-label">تنتهي قريباً</div></div>
+        <div class="stat-card red" onclick="filterAndGo('expired')"><div class="stat-num" id="stat-expired">0</div><div class="stat-label">منتهية</div></div>
+        <div class="stat-card purple" onclick="showAdminView('requests')" style="grid-column:1/-1"><div class="stat-num" id="stat-requests">0</div><div class="stat-label">🔧 طلبات صيانة جديدة</div></div>
+      </div>
+      <div class="revenue-card">
+        <div class="revenue-label">💰 إجمالي الإيرادات</div>
+        <div class="revenue-value" id="stat-revenue">0 دج</div>
+      </div>
+      <button class="big-btn" onclick="showAdminView('add')">＋ إضافة عميل جديد</button>
+    </div>
+
+    <!-- ADD -->
+    <div class="view" id="view-add">
+      <div class="page-title">➕ إضافة عميل جديد</div>
+      <div class="form-box">
+        <div class="price-tag">💰 سعر الضمان السنوي: 100,000 دج</div>
+        <label>الاسم الكامل *</label>
+        <input type="text" id="f-name" placeholder="مثال: أحمد محمد">
+        <label>رقم الهاتف *</label>
+        <input type="tel" id="f-phone" placeholder="0XX XXX XXXX">
+        <label>العنوان</label>
+        <input type="text" id="f-address" placeholder="الحي / المدينة">
+        <label>الموقع الجغرافي</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="f-location" placeholder="سيتم تحديده تلقائياً" readonly style="flex:1;color:#aaa">
+          <button type="button" onclick="getGPS()" id="gps-btn" style="background:#1a1a2e;border:1px solid #00e676;color:#00e676;padding:10px 14px;border-radius:8px;cursor:pointer;font-size:13px;white-space:nowrap;font-family:inherit;flex-shrink:0">📍 GPS</button>
+        </div>
+        <div id="gps-status" style="color:#888;font-size:12px;display:none"></div>
+        <div id="map-preview" style="display:none;border-radius:10px;overflow:hidden;margin-top:2px"></div>
+        <label>عدد الكاميرات</label>
+        <input type="number" id="f-cameras" placeholder="4">
+        <label>تاريخ التركيب *</label>
+        <input type="date" id="f-date" onchange="updateWarrantyPreview()">
+        <div class="warranty-preview" id="warranty-preview"></div>
+        <label>ملاحظات</label>
+        <textarea id="f-notes" placeholder="نوع الكاميرات، تفاصيل إضافية..."></textarea>
+        <div class="form-btns">
+          <button class="submit-btn" id="save-btn" onclick="handleAdd()">حفظ العميل</button>
+          <button class="cancel-btn" onclick="showAdminView('list')">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LIST -->
+    <div class="view" id="view-list">
+      <div class="page-title">👥 قائمة العملاء</div>
+      <input class="search-input" type="text" placeholder="🔍 بحث بالاسم أو الهاتف أو العنوان" oninput="renderList()" id="search-input">
+      <div class="filter-row">
+        <button class="filter-btn active" id="filter-all" onclick="setFilter('all')">الكل</button>
+        <button class="filter-btn" id="filter-active" onclick="setFilter('active')">✅ ساري</button>
+        <button class="filter-btn" id="filter-expiring" onclick="setFilter('expiring')">⚠️ قريب</button>
+        <button class="filter-btn" id="filter-expired" onclick="setFilter('expired')">❌ منتهي</button>
+      </div>
+      <div class="client-list" id="client-list"></div>
+    </div>
+
+    <!-- DETAIL -->
+    <div class="view" id="view-detail">
+      <button class="back-btn" onclick="showAdminView('list')">← رجوع للقائمة</button>
+      <div class="detail-card" id="detail-card"></div>
+      <div class="service-section">
+        <div class="section-title">🔧 تسجيل ملاحظة صيانة</div>
+        <div class="service-row">
+          <input class="service-input" type="text" id="service-note" placeholder="ملاحظة أو تفاصيل الصيانة...">
+          <button class="service-btn" onclick="handleAddService()">إرسال</button>
+        </div>
+        <div class="history-list" id="service-history"></div>
+      </div>
+      <button class="delete-btn" onclick="handleDelete()">🗑 حذف العميل</button>
+    </div>
+
+    <!-- MESSAGES -->
+    <div class="view" id="view-messages">
+      <div class="page-title">💬 إرسال رسائل للعملاء</div>
+      
+      <!-- رسالة لزبون واحد -->
+      <div class="form-box" style="margin-bottom:14px">
+        <div style="color:#00e676;font-weight:bold;font-size:14px;margin-bottom:4px">📤 رسالة لزبون محدد</div>
+        <label>اختر الزبون</label>
+        <select id="msg-client-select" style="background:#111;border:1px solid #2a2a2a;border-radius:8px;padding:10px 14px;color:#fff;font-size:14px;width:100%;font-family:inherit">
+          <option value="">-- اختر زبون --</option>
+        </select>
+        <label>نص الرسالة</label>
+        <textarea id="msg-text-single" placeholder="اكتب رسالتك هنا..." style="min-height:100px"></textarea>
+        <button onclick="sendMsgToClient()" style="background:#25d366;border:none;color:#fff;padding:12px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:14px;font-family:inherit;width:100%">
+          💬 إرسال عبر واتساب
+        </button>
+      </div>
+
+      <!-- رسالة جماعية -->
+      <div class="form-box">
+        <div style="color:#ffaa00;font-weight:bold;font-size:14px;margin-bottom:4px">📢 رسالة جماعية لكل العملاء</div>
+        <label>نص الرسالة الجماعية</label>
+        <textarea id="msg-text-all" placeholder="مثال: عزيزنا العميل، نود إعلامكم..." style="min-height:100px"></textarea>
+        <div style="color:#666;font-size:12px">⚠️ ستفتح واتساب لكل عميل على حدة</div>
+        <button onclick="sendMsgToAll()" style="background:#ffaa00;border:none;color:#000;padding:12px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:14px;font-family:inherit;width:100%">
+          📢 إرسال للجميع
+        </button>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="view" id="view-users">
+      <div class="page-title">👥 المستخدمون المسجلون</div>
+      
+      <!-- رسالة جماعية لكل المستخدمين -->
+      <div class="form-box" style="margin-bottom:14px">
+        <div style="color:#00bcd4;font-weight:bold;font-size:13px;margin-bottom:6px">📢 رسالة جماعية لكل المستخدمين عبر الدردشة</div>
+        <textarea id="broadcast-msg" placeholder="اكتب رسالتك للجميع..." style="min-height:80px"></textarea>
+        <button onclick="sendBroadcast()" style="background:#00bcd4;border:none;color:#000;padding:12px;border-radius:10px;cursor:pointer;font-weight:bold;font-size:14px;font-family:inherit;width:100%">
+          📢 إرسال للجميع
+        </button>
+      </div>
+
+      <input class="search-input" type="text" id="users-search" placeholder="🔍 بحث باسم أو بريد أو هاتف" oninput="filterUsers()">
+      <div id="users-list"></div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="view" id="view-chat">
+      <button class="back-btn" onclick="showAdminView('users')">← رجوع للمستخدمين</button>
+      <div id="chat-user-info" style="background:#0d0d18;border:1px solid #1e1e30;border-radius:14px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:10px">
+        <div id="chat-avatar" style="width:40px;height:40px;border-radius:50%;background:#1a1a2e;border:2px solid #00bcd4;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:bold;color:#00bcd4"></div>
+        <div><div id="chat-name" style="font-weight:bold;color:#fff"></div><div id="chat-sub" style="color:#888;font-size:12px"></div></div>
+      </div>
+      <div id="chat-messages" style="background:#0d0d18;border:1px solid #1e1e30;border-radius:14px;padding:14px;min-height:300px;max-height:400px;overflow-y:auto;margin-bottom:12px;display:flex;flex-direction:column;gap:8px"></div>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="chat-input" placeholder="اكتب رسالتك..." style="flex:1;background:#111;border:1px solid #2a2a2a;border-radius:10px;padding:12px;color:#fff;font-size:14px;outline:none;font-family:inherit;direction:rtl" onkeypress="if(event.key==='Enter')sendChatMsg()">
+        <button onclick="sendChatMsg()" style="background:#00bcd4;border:none;color:#000;padding:12px 16px;border-radius:10px;cursor:pointer;font-weight:bold;font-family:inherit">إرسال</button>
+      </div>
+    </div>
+
+    <!-- REQUESTS -->
+    <div class="view" id="view-requests">
+      <div class="page-title">🔧 الطلبات</div>
+      <div class="filter-row">
+        <button class="filter-btn active" id="req-filter-all" onclick="setReqFilter('all')">الكل</button>
+        <button class="filter-btn" id="req-filter-pending" onclick="setReqFilter('pending')">⏳ جديد</button>
+        <button class="filter-btn" id="req-filter-inprogress" onclick="setReqFilter('inprogress')">🔄 قيد المعالجة</button>
+        <button class="filter-btn" id="req-filter-done" onclick="setReqFilter('done')">✅ تم</button>
+        <button class="filter-btn" id="req-filter-install" onclick="setReqFilter('install')">📷 تنصيب</button>
+      </div>
+      <div id="requests-list"></div>
+    </div>
+
+    <!-- ADMINS -->
+    <div class="view" id="view-admins">
+      <div class="page-title">👑 إدارة الأدمن</div>
+      <div class="form-box" style="margin-bottom:16px">
+        <label>إضافة أدمن جديد (البريد الإلكتروني أو رقم الهاتف)</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="new-admin-input" placeholder="البريد أو الرقم">
+          <button onclick="addAdmin()" style="background:#7c4dff;border:none;color:#fff;padding:10px 16px;border-radius:8px;cursor:pointer;font-weight:bold;font-family:inherit;white-space:nowrap">إضافة</button>
+        </div>
+      </div>
+      <div id="admins-list"></div>
+      <div class="page-title" style="margin-top:16px">⏳ طلبات الأدمن المعلقة</div>
+      <div id="pending-admins-list"></div>
+    </div>
+  `;
+}
+
+window.showAdminView = v => {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const navMap = { home:'nav-home', list:'nav-list', add:'nav-list', detail:'nav-list', requests:'nav-requests', admins:'nav-admins', messages:'nav-messages', users:'nav-users', chat:'nav-users' };
+  if (navMap[v]) document.getElementById(navMap[v])?.classList.add('active');
+  if (v === 'home') { loadClients(); loadRequests(); }
+  if (v === 'list') { loadClients(); renderList(); }
+  if (v === 'detail') renderDetail();
+  if (v === 'requests') loadRequests();
+  if (v === 'admins') loadAdmins();
+  if (v === 'messages') loadMessagesView();
+  if (v === 'users') loadUsersView();
+  if (v === 'chat') renderChatMessages();
+};
+
+// ==================== CLIENT ====================
+function buildClientNav() {
+  document.getElementById('nav-row').innerHTML = `
+    <button class="nav-btn active" id="nav-my-requests" onclick="showClientView('my-requests')">طلباتي</button>
+    <button class="nav-btn" id="nav-client-chat" onclick="showClientView('client-chat')">💬 دردشة</button>
+    <button class="nav-btn-add" onclick="showClientView('new-request')">🔧 صيانة</button>
+    <button class="nav-btn-purple" onclick="showClientView('new-install')">📷 تنصيب</button>
+  `;
+}
+
+function buildClientMain() {
+  document.getElementById('main-content').innerHTML = `
+    <div class="view active" id="view-my-requests">
+      <div class="page-title">📋 طلباتي</div>
+      <div id="my-requests-list"></div>
+    </div>
+
+    <!-- طلب صيانة -->
+    <div class="view" id="view-new-request">
+      <div class="page-title">🔧 طلب صيانة</div>
+      <div class="form-box">
+        <label>وصف المشكلة *</label>
+        <textarea id="req-desc" placeholder="اشرح المشكلة بالتفصيل..." style="min-height:120px"></textarea>
+        <label>رقم الهاتف للتواصل *</label>
+        <input type="tel" id="req-phone" placeholder="+964XXXXXXXXX">
+        <label>الموقع الجغرافي</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="req-location" placeholder="اضغط GPS لتحديد موقعك" readonly style="flex:1;color:#aaa">
+          <button type="button" onclick="getReqGPS()" id="req-gps-btn" style="background:#1a1a2e;border:1px solid #00e676;color:#00e676;padding:10px 14px;border-radius:8px;cursor:pointer;font-size:13px;white-space:nowrap;font-family:inherit;flex-shrink:0">📍 GPS</button>
+        </div>
+        <div id="req-gps-status" style="font-size:12px;display:none"></div>
+        <label>العنوان</label>
+        <input type="text" id="req-address" placeholder="حيك أو مدينتك">
+        <div class="form-btns">
+          <button class="submit-btn" onclick="submitRequest('maintenance')">إرسال الطلب</button>
+          <button class="cancel-btn" onclick="showClientView('my-requests')">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- طلب تنصيب -->
+    <div class="view" id="view-new-install">
+      <div class="page-title">📷 طلب تنصيب كاميرات</div>
+      <div class="form-box">
+        <div style="background:rgba(124,77,255,0.1);border:1px solid #7c4dff;border-radius:10px;padding:12px;color:#7c4dff;font-size:13px;text-align:center">
+          📷 خدمة تنصيب كاميرات المراقبة الاحترافية
+        </div>
+        <label>عدد الكاميرات المطلوبة</label>
+        <input type="number" id="install-cameras" placeholder="مثال: 4">
+        <label>نوع المكان</label>
+        <select id="install-place">
+          <option value="">اختر نوع المكان</option>
+          <option value="منزل">🏠 منزل</option>
+          <option value="محل تجاري">🏪 محل تجاري</option>
+          <option value="مكتب">🏢 مكتب</option>
+          <option value="مستودع">🏭 مستودع</option>
+          <option value="أخرى">📍 أخرى</option>
+        </select>
+        <label>ملاحظات إضافية</label>
+        <textarea id="install-notes" placeholder="أي تفاصيل إضافية..." style="min-height:80px"></textarea>
+        <label>رقم الهاتف للتواصل *</label>
+        <input type="tel" id="install-phone" placeholder="+964XXXXXXXXX">
+        <label>الموقع الجغرافي</label>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="install-location" placeholder="اضغط GPS لتحديد موقعك" readonly style="flex:1;color:#aaa">
+          <button type="button" onclick="getInstallGPS()" id="install-gps-btn" style="background:#1a1a2e;border:1px solid #7c4dff;color:#7c4dff;padding:10px 14px;border-radius:8px;cursor:pointer;font-size:13px;white-space:nowrap;font-family:inherit;flex-shrink:0">📍 GPS</button>
+        </div>
+        <div id="install-gps-status" style="font-size:12px;display:none"></div>
+        <label>العنوان التفصيلي</label>
+        <input type="text" id="install-address" placeholder="المحلة / الشارع / المدينة">
+        <div class="form-btns">
+          <button class="submit-btn" style="background:#7c4dff" onclick="submitRequest('install')">إرسال طلب التنصيب</button>
+          <button class="cancel-btn" onclick="showClientView('my-requests')">إلغاء</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- دردشة الزبون مع الأدمن -->
+    <div class="view" id="view-client-chat">
+      <div class="page-title">💬 رسائل فريق الدعم</div>
+      <div style="background:linear-gradient(135deg,#002a0f,#001a08);border:1px solid #00e676;border-radius:14px;padding:14px;margin-bottom:12px;display:flex;align-items:center;gap:10px">
+        <div style="width:44px;height:44px;border-radius:50%;background:#00e676;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0">🎥</div>
+        <div>
+          <div style="font-weight:bold;color:#fff;font-size:15px">فريق خدمة العملاء</div>
+          <div style="color:#00e676;font-size:11px">● متاح للمساعدة دائماً</div>
+          <div style="color:#888;font-size:11px">العدسة - كاميرات المراقبة</div>
+        </div>
+      </div>
+      <div id="client-chat-messages" style="background:#0d0d18;border:1px solid #1e1e30;border-radius:14px;padding:14px;min-height:300px;max-height:450px;overflow-y:auto;margin-bottom:12px;display:flex;flex-direction:column;gap:10px"></div>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="client-chat-input" placeholder="اكتب رسالتك لفريق الدعم..." style="flex:1;background:#111;border:1px solid #2a2a2a;border-radius:10px;padding:12px;color:#fff;font-size:14px;outline:none;font-family:inherit;direction:rtl" onkeypress="if(event.key==='Enter')sendClientMsg()">
+        <button onclick="sendClientMsg()" style="background:#00e676;border:none;color:#000;padding:12px 16px;border-radius:10px;cursor:pointer;font-weight:bold;font-family:inherit;font-size:18px">↑</button>
+      </div>
+      <div style="text-align:center;color:#555;font-size:11px;margin-top:8px">سيرد عليك فريق الدعم في أقرب وقت ممكن</div>
+    </div>
+  `;
+  loadMyRequests();
+  loadClientChat();
+}
+
+window.showClientView = v => {
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  document.querySelectorAll('.nav-btn, .nav-btn-add, .nav-btn-purple').forEach(b => b.classList.remove('active'));
+  if (v === 'my-requests') { document.getElementById('nav-my-requests')?.classList.add('active'); loadMyRequests(); }
+  if (v === 'client-chat') { document.getElementById('nav-client-chat')?.classList.add('active'); }
+};
+
+let clientChatUnsub = null;
+const ADMIN_UID = ""; // سيتم تحديده تلقائياً
+
+function loadClientChat() {
+  // البحث عن أدمن
+  getDocs(collection(db, 'admins')).then(snap => {
+    const admins = snap.docs.filter(d => d.data().status === 'approved');
+    if (!admins.length) return;
+    const adminUid = admins[0].id;
+    const chatId = [adminUid, currentUser.uid].sort().join('_');
+    const con = document.getElementById('client-chat-messages');
+    if (!con) return;
+    if (clientChatUnsub) clientChatUnsub();
+    clientChatUnsub = onSnapshot(
+      query(collection(db, 'chats', chatId, 'messages'), orderBy('createdAt', 'asc')),
+      snap => {
+        const msgs = snap.docs.map(d => d.data());
+        con.innerHTML = msgs.length ? msgs.map(m => {
+          const isMe = m.senderUid === currentUser.uid;
+          const isAdmin = !isMe;
+          return `<div style="display:flex;flex-direction:column;align-items:${isMe?'flex-end':'flex-start'};gap:2px">
+            ${isAdmin ? `<div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
+              <div style="width:24px;height:24px;border-radius:50%;background:#00e676;display:flex;align-items:center;justify-content:center;font-size:12px">🎥</div>
+              <span style="color:#00e676;font-size:11px;font-weight:bold">فريق الدعم</span>
+            </div>` : ''}
+            <div style="max-width:78%;background:${isAdmin?'linear-gradient(135deg,#002a0f,#001a08)':'#1a1a2e'};border:1px solid ${isAdmin?'#00e676':'#2a2a3e'};border-radius:${isAdmin?'4px 14px 14px 14px':'14px 4px 14px 14px'};padding:10px 14px">
+              <div style="color:${isAdmin?'#e8e8e8':'#fff'};font-size:13px;line-height:1.5">${m.text}</div>
+              <div style="color:#555;font-size:10px;margin-top:4px;text-align:${isMe?'left':'right'}">${new Date(m.createdAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</div>
+            </div>
+          </div>`;
+        }).join('') : `<div style="text-align:center;padding:40px 20px">
+          <div style="font-size:40px;margin-bottom:12px">💬</div>
+          <div style="color:#888;font-size:14px;margin-bottom:6px">مرحباً بك في خدمة العملاء</div>
+          <div style="color:#555;font-size:12px">يمكنك إرسال أي استفسار وسيرد عليك فريق الدعم</div>
+        </div>`;
+        con.scrollTop = con.scrollHeight;
+        document.getElementById('client-chat-input').dataset.adminUid = adminUid;
+        document.getElementById('client-chat-input').dataset.chatId = chatId;
+      }
+    );
+  });
+}
+
+window.sendClientMsg = async () => {
+  const input = document.getElementById('client-chat-input');
+  const text = input?.value?.trim();
+  if (!text) return;
+  const chatId = input.dataset.chatId;
+  const adminUid = input.dataset.adminUid;
+  if (!chatId) { showToast('جاري الاتصال...', 'error'); return; }
+  input.value = '';
+  const clientName = currentUser.displayName || currentUser.phoneNumber || 'زبون';
+  await addDoc(collection(db, 'chats', chatId, 'messages'), {
+    text, senderUid: currentUser.uid, senderName: clientName,
+    createdAt: new Date().toISOString()
+  });
+  await setDoc(doc(db, 'chats', chatId), {
+    adminUid, userUid: currentUser.uid,
+    userName: clientName, lastMsg: text,
+    updatedAt: new Date().toISOString()
+  }, { merge: true });
+};
+
+// ==================== FIRESTORE CLIENTS ====================
+function colRef() { return collection(db, 'clients'); }
+
+async function generateClientId() {
+  // يولد رقم ID تلقائي متسلسل مثل: AZ-0001
+  const snap = await getDocs(colRef());
+  const count = snap.size + 1;
+  return 'AZ-' + String(count).padStart(4, '0');
+}
+
+function loadClients() {
+  const q = query(colRef(), orderBy('createdAt', 'desc'));
+  onSnapshot(q, snap => {
+    clients = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    updateStats();
+    if (document.getElementById('view-list')?.classList.contains('active')) renderList();
+    if (document.getElementById('view-detail')?.classList.contains('active')) renderDetail();
+  });
+}
+
+// ==================== WHATSAPP ====================
+const ADMIN_WHATSAPP = "9647718641904"; // رقم الأدمن مع رمز العراق
+
+function formatIraqiPhone(phone) {
+  // تحويل الرقم العراقي لصيغة دولية
+  let p = phone.replace(/\s|-/g, '');
+  if (p.startsWith('07')) return '964' + p.slice(1);
+  if (p.startsWith('7')) return '964' + p;
+  if (p.startsWith('+964')) return p.slice(1);
+  if (p.startsWith('964')) return p;
+  return p;
+}
+
+function sendWhatsAppWelcome(clientName, clientPhone, clientId) {
+  const phone = formatIraqiPhone(clientPhone);
+  const msg = encodeURIComponent(
+`مرحباً ${clientName} 👋
+
+نشكرك على تسجيلك في خدمة عملاء *العدسة* 🎥
+
+✅ تم تسجيلك بنجاح كمشترك في نظام خدمة عملاء كاميرات المراقبة.
+
+🪪 رقم العميل الخاص بك: *${clientId || '—'}*
+
+يمكنك الآن:
+• إرسال طلبات الصيانة
+• طلب تنصيب كاميرات جديدة
+• متابعة حالة طلباتك
+
+نحن هنا لخدمتك دائماً 💚
+_فريق خدمة عملاء العدسة_`
+  );
+  window.open(`https://wa.me/${phone}?text=${msg}`, '_blank');
+
+  // إشعار للأدمن بالعميل الجديد
+  setTimeout(() => {
+    const adminMsg = encodeURIComponent(
+`🆕 *عميل جديد تم تسجيله*
+
+👤 الاسم: ${clientName}
+📞 الهاتف: ${clientPhone}
+🪪 رقم العميل: ${clientId || '—'}
+
+_نظام خدمة عملاء العدسة_`
+    );
+    window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${adminMsg}`, '_blank');
+  }, 1500);
+}
+
+function sendWhatsAppRequest(clientName, clientPhone, description) {
+  const msg = encodeURIComponent(
+`🔧 *طلب صيانة جديد*
+
+👤 الاسم: ${clientName}
+📞 الهاتف: ${clientPhone}
+📝 المشكلة: ${description}
+
+_تم الإرسال من نظام خدمة عملاء العدسة_`
+  );
+  window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${msg}`, '_blank');
+}
+
+window.handleAdd = async () => {
+  const name = document.getElementById('f-name').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const date = document.getElementById('f-date').value;
+  if (!name || !phone || !date) { showToast('يرجى ملء الاسم والهاتف وتاريخ التركيب', 'error'); return; }
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true; btn.textContent = '⏳ جاري الحفظ...';
+  try {
+    const end = new Date(date); end.setFullYear(end.getFullYear() + 1);
+    const locVal = document.getElementById('f-location').value.trim();
+    let location = null;
+    if (locVal) { const p = locVal.split(','); if (p.length===2) location = { lat: parseFloat(p[0]), lng: parseFloat(p[1]) }; }
+    const clientId = await generateClientId();
+    await addDoc(colRef(), {
+      clientId,
+      name, phone,
+      address: document.getElementById('f-address').value.trim(),
+      location,
+      cameras: parseInt(document.getElementById('f-cameras').value) || 0,
+      installDate: date,
+      warrantyEnd: end.toISOString().split('T')[0],
+      notes: document.getElementById('f-notes').value.trim(),
+      price: PRICE,
+      createdAt: new Date().toISOString(),
+      serviceHistory: []
+    });
+    ['f-name','f-phone','f-address','f-location','f-cameras','f-date','f-notes'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+    const wp = document.getElementById('warranty-preview'); if(wp) wp.style.display='none';
+    const mp = document.getElementById('map-preview'); if(mp) mp.style.display='none';
+    const gs = document.getElementById('gps-status'); if(gs) gs.style.display='none';
+    const gb = document.getElementById('gps-btn'); if(gb) gb.textContent='📍 GPS';
+    showToast('تم إضافة العميل بنجاح ✓');
+    // إرسال رسالة ترحيب واتساب مع رقم العميل
+    setTimeout(() => sendWhatsAppWelcome(name, phone, clientId), 500);
+    showAdminView('list');
+  } catch(e) { showToast('خطأ: ' + e.message, 'error'); }
+  btn.disabled = false; btn.textContent = 'حفظ العميل';
+};
+
+window.handleAddService = async () => {
+  const note = document.getElementById('service-note').value.trim();
+  if (!note) return;
+  const c = clients.find(x => x.id === selectedId);
+  if (!c) return;
+  const history = [{ date: new Date().toISOString(), note, admin: currentUser.displayName||currentUser.email||'أدمن' }, ...(c.serviceHistory||[])];
+  try {
+    await updateDoc(doc(db, 'clients', selectedId), { serviceHistory: history });
+    document.getElementById('service-note').value = '';
+    showToast('تم تسجيل الملاحظة ✓');
+  } catch(e) { showToast('خطأ', 'error'); }
+};
+
+window.handleDelete = async () => {
+  if (!confirm('هل تريد حذف هذا العميل نهائياً؟')) return;
+  try {
+    await deleteDoc(doc(db, 'clients', selectedId));
+    selectedId = null; showToast('تم الحذف'); showAdminView('list');
+  } catch(e) { showToast('خطأ في الحذف', 'error'); }
+};
+
+// ==================== MAINTENANCE REQUESTS ====================
+let reqFilter = 'all';
+
+async function loadRequests() {
+  const q = query(collection(db, 'maintenance_requests'), orderBy('createdAt', 'desc'));
+  onSnapshot(q, snap => {
+    const reqs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const pending = reqs.filter(r => r.status === 'pending').length;
+    const el = document.getElementById('stat-requests');
+    if (el) el.textContent = pending;
+    renderRequests(reqs);
+  });
+}
+
+function renderRequests(reqs) {
+  const con = document.getElementById('requests-list');
+  if (!con) return;
+  const filtered = filterRequests(reqs);
+  if (!filtered.length) {
+    con.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div>لا توجد طلبات</div></div>`;
+    return;
+  }
+  con.innerHTML = filtered.map(r => {
+    const statusMap = { pending: { label:'⏳ جديد', color:'#ffaa00', bg:'#2a1a00' }, inprogress: { label:'🔄 قيد المعالجة', color:'#00bcd4', bg:'#001a20' }, done: { label:'✅ تم الحل', color:'#00e676', bg:'#002a0f' } };
+    const s = statusMap[r.status] || statusMap.pending;
+    return `<div class="req-card">
+      <div class="req-header">
+        <div>
+          <div class="req-client">${r.type==='install'?'📷':'🔧'} ${r.type==='install'?'طلب تنصيب':'طلب صيانة'} — ${r.clientName||'زبون'}</div>
+          <div class="req-phone">📞 ${r.phone||'—'}</div>
+          <div class="req-date">📍 ${r.address||'—'}</div>
+          ${r.location ? `<a href="https://maps.google.com/maps?q=${r.location.lat},${r.location.lng}" target="_blank" style="color:#00e676;font-size:11px;display:inline-block;margin-top:2px">🗺️ فتح الموقع على الخريطة</a>` : ''}
+          <div class="req-date">${new Date(r.createdAt).toLocaleDateString('ar-EG')}</div>
+        </div>
+        <div class="req-status" style="background:${s.bg};color:${s.color};border-color:${s.color}">${s.label}</div>
+      </div>
+      <div class="req-desc">${r.description}</div>
+      <div class="req-actions">
+        <button class="req-btn pending" onclick="updateReqStatus('${r.id}','pending')">⏳ جديد</button>
+        <button class="req-btn inprogress" onclick="updateReqStatus('${r.id}','inprogress')">🔄 قيد المعالجة</button>
+        <button class="req-btn done" onclick="updateReqStatus('${r.id}','done')">✅ تم الحل</button>
+        ${r.phone ? `<a href="https://wa.me/${formatIraqiPhone(r.phone)}" target="_blank" class="req-btn" style="border-color:#25d366;color:#25d366;background:rgba(37,211,102,0.1);text-decoration:none">💬 واتساب</a>` : ''}
+        <button class="req-btn" style="border-color:#ff4444;color:#ff4444;background:rgba(255,68,68,0.1)" onclick="deleteReq('${r.id}')">🗑 حذف</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+window.setReqFilter = f => {
+  reqFilter = f;
+  document.querySelectorAll('[id^=req-filter-]').forEach(b => b.classList.remove('active'));
+  document.getElementById('req-filter-' + f)?.classList.add('active');
+  loadRequests();
+};
+
+function filterRequests(reqs) {
+  if (reqFilter === 'all') return reqs;
+  if (reqFilter === 'install') return reqs.filter(r => r.type === 'install');
+  return reqs.filter(r => r.status === reqFilter);
+}
+
+window.updateReqStatus = async (id, status) => {
+  try {
+    await updateDoc(doc(db, 'maintenance_requests', id), { status, updatedAt: new Date().toISOString() });
+    showToast('تم تحديث الحالة ✓');
+  } catch(e) { showToast('خطأ', 'error'); }
+};
+
+window.deleteReq = async id => {
+  if (!confirm('حذف هذا الطلب؟')) return;
+  try { await deleteDoc(doc(db, 'maintenance_requests', id)); showToast('تم الحذف'); }
+  catch(e) { showToast('خطأ', 'error'); }
+};
+
+// GPS للطلبات
+window.getReqGPS = () => getLocationGPS('req-location', 'req-gps-btn', 'req-gps-status');
+window.getInstallGPS = () => getLocationGPS('install-location', 'install-gps-btn', 'install-gps-status');
+
+function getLocationGPS(inputId, btnId, statusId) {
+  const btn = document.getElementById(btnId);
+  const status = document.getElementById(statusId);
+  if (!navigator.geolocation) { showToast('المتصفح لا يدعم GPS', 'error'); return; }
+  btn.textContent = '⏳'; btn.disabled = true;
+  status.style.display = 'block'; status.style.color = '#888'; status.textContent = '📡 جاري تحديد موقعك...';
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
+    document.getElementById(inputId).value = lat + ',' + lng;
+    btn.textContent = '✅'; btn.disabled = false;
+    status.style.color = '#00e676'; status.textContent = `✅ تم: ${lat}, ${lng}`;
+  }, () => {
+    btn.textContent = '📍 GPS'; btn.disabled = false;
+    status.style.color = '#ff4444'; status.textContent = '❌ تعذر تحديد الموقع';
+  }, { enableHighAccuracy: true, timeout: 10000 });
+}
+
+// CLIENT: Submit request
+window.submitRequest = async (type = 'maintenance') => {
+  const isMaint = type === 'maintenance';
+  const phone = document.getElementById(isMaint ? 'req-phone' : 'install-phone').value.trim();
+  const address = document.getElementById(isMaint ? 'req-address' : 'install-address').value.trim();
+  const locationVal = document.getElementById(isMaint ? 'req-location' : 'install-location').value.trim();
+  const desc = isMaint
+    ? document.getElementById('req-desc').value.trim()
+    : `طلب تنصيب - عدد الكاميرات: ${document.getElementById('install-cameras').value || '؟'} - نوع المكان: ${document.getElementById('install-place').value || '؟'} - ملاحظات: ${document.getElementById('install-notes').value || 'لا يوجد'}`;
+
+  if (!phone) { showToast('يرجى إدخال رقم الهاتف', 'error'); return; }
+  if (isMaint && !desc) { showToast('يرجى كتابة وصف المشكلة', 'error'); return; }
+
+  let location = null;
+  if (locationVal) { const p = locationVal.split(','); if (p.length===2) location = { lat: parseFloat(p[0]), lng: parseFloat(p[1]) }; }
+
+  const btn = document.querySelector(`#view-new-${isMaint?'request':'install'} .submit-btn`);
+  btn.disabled = true; btn.textContent = '⏳ جاري الإرسال...';
+
+  try {
+    const clientName = currentUser.displayName || currentUser.phoneNumber || 'زبون';
+    await addDoc(collection(db, 'maintenance_requests'), {
+      clientUid: currentUser.uid, clientName, phone, address, description: desc,
+      type: isMaint ? 'maintenance' : 'install',
+      location, status: 'pending', createdAt: new Date().toISOString()
+    });
+
+    // رسالة شكر احترافية للزبون
+    const cameras = document.getElementById('install-cameras')?.value || '';
+    const place = document.getElementById('install-place')?.value || '';
+    const thankMsg = isMaint ? encodeURIComponent(
+`✨ *خدمة عملاء العدسة* ✨
+━━━━━━━━━━━━━━━
+
+عزيزنا ${clientName} 👋
+
+شكراً جزيلاً على تواصلك معنا 🙏
+
+✅ *تم استلام طلب الصيانة بنجاح*
+
+📋 *تفاصيل طلبك:*
+• المشكلة: ${desc}
+• التاريخ: ${new Date().toLocaleDateString('ar-EG')}
+
+⏱️ سيتواصل معك فريق الصيانة المتخصص لدينا في أقرب وقت ممكن لتحديد موعد الزيارة.
+
+🔧 فريقنا جاهز لخدمتك على مدار الساعة.
+
+نقدر ثقتك بنا 💚
+━━━━━━━━━━━━━━━
+_فريق خدمة عملاء العدسة_ 🎥`
+    ) : encodeURIComponent(
+`✨ *خدمة عملاء العدسة* ✨
+━━━━━━━━━━━━━━━
+
+عزيزنا ${clientName} 👋
+
+شكراً جزيلاً على اختيارك لخدماتنا 🙏
+
+✅ *تم استلام طلب التنصيب بنجاح*
+
+📋 *تفاصيل طلبك:*
+${cameras ? `• عدد الكاميرات: ${cameras}` : ''}
+${place ? `• نوع المكان: ${place}` : ''}
+• التاريخ: ${new Date().toLocaleDateString('ar-EG')}
+
+📅 سيتواصل معك فريق التنصيب المتخصص خلال 24 ساعة لتحديد موعد مناسب.
+
+🎥 نضمن لك أعلى جودة في التركيب والخدمة.
+
+نقدر ثقتك بنا 💚
+━━━━━━━━━━━━━━━
+_فريق خدمة عملاء العدسة_ 🎥`
+    );
+    const clientFormattedPhone = formatIraqiPhone(phone);
+    window.open(`https://wa.me/${clientFormattedPhone}?text=${thankMsg}`, '_blank');
+
+    // إشعار واتساب للأدمن
+    const mapLink = location ? `\n🗺️ الموقع: https://maps.google.com/maps?q=${location.lat},${location.lng}` : '';
+    const adminMsg = encodeURIComponent(
+`${isMaint ? '🔧 طلب صيانة جديد' : '📷 طلب تنصيب جديد'}
+
+👤 الاسم: ${clientName}
+📞 الهاتف: ${phone}
+📍 العنوان: ${address || '—'}
+📝 التفاصيل: ${desc}${mapLink}
+
+_نظام خدمة عملاء العدسة_`
+    );
+    setTimeout(() => window.open(`https://wa.me/${ADMIN_WHATSAPP}?text=${adminMsg}`, '_blank'), 1000);
+
+    // تنظيف الفورم
+    ['req-desc','req-phone','req-address','req-location','install-phone','install-address','install-location','install-cameras','install-notes'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+    ['req-gps-status','install-gps-status'].forEach(id => { const el = document.getElementById(id); if(el) el.style.display='none'; });
+    ['req-gps-btn','install-gps-btn'].forEach(id => { const el = document.getElementById(id); if(el) { el.textContent='📍 GPS'; el.disabled=false; } });
+
+    showToast('تم إرسال طلبك بنجاح ✓');
+    showClientView('my-requests');
+  } catch(e) { showToast('خطأ: ' + e.message, 'error'); }
+  btn.disabled = false; btn.textContent = isMaint ? 'إرسال الطلب' : 'إرسال طلب التنصيب';
+};
+
+function loadMyRequests() {
+  const q = query(collection(db, 'maintenance_requests'), where('clientUid','==',currentUser.uid), orderBy('createdAt','desc'));
+  onSnapshot(q, snap => {
+    const reqs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const con = document.getElementById('my-requests-list');
+    if (!con) return;
+    if (!reqs.length) {
+      con.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div>لا توجد طلبات بعد</div><button class="big-btn" onclick="showClientView('new-request')" style="max-width:200px;margin-top:8px">إرسال طلب</button></div>`;
+      return;
+    }
+    const statusMap = { pending: { label:'⏳ قيد الانتظار', color:'#ffaa00', bg:'#2a1a00' }, inprogress: { label:'🔄 قيد المعالجة', color:'#00bcd4', bg:'#001a20' }, done: { label:'✅ تم الحل', color:'#00e676', bg:'#002a0f' } };
+    con.innerHTML = reqs.map(r => {
+      const s = statusMap[r.status] || statusMap.pending;
+      const isInstall = r.type === 'install';
+      return `<div class="my-req-card">
+        <div class="my-req-title">${isInstall ? '📷 طلب تنصيب كاميرات' : '🔧 طلب صيانة'}</div>
+        <div class="my-req-desc">${r.description}</div>
+        <div class="my-req-status" style="background:${s.bg};color:${s.color};border-color:${s.color}">${s.label}</div>
+        <div class="my-req-date">${new Date(r.createdAt).toLocaleDateString('ar-EG')}</div>
+      </div>`;
+    }).join('');
+  });
+}
+
+// ==================== USERS & CHAT ====================
+let allUsers = [];
+let currentChatUser = null;
+let chatUnsubscribe = null;
+
+async function loadUsersView() {
+  const snap = await getDocs(query(collection(db, 'users'), orderBy('lastLogin', 'desc')));
+  allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  renderUsers(allUsers);
+}
+
+function renderUsers(users) {
+  const con = document.getElementById('users-list');
+  if (!con) return;
+  if (!users.length) { con.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><div>لا يوجد مستخدمون بعد</div></div>`; return; }
+  con.innerHTML = users.map(u => `
+    <div style="background:#0d0d18;border:1px solid #1e1e30;border-radius:14px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:10px;cursor:pointer" onclick="openChat('${u.uid}','${(u.name||'مستخدم').replace(/'/g,"\\'")}','${u.email||u.phone||''}','${u.photoURL||''}')">
+      <div style="width:42px;height:42px;border-radius:50%;background:${u.photoURL?'transparent':'#1a1a2e'};border:2px solid #00bcd4;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:bold;color:#00bcd4;flex-shrink:0;overflow:hidden">
+        ${u.photoURL ? `<img src="${u.photoURL}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">` : (u.name||'م')[0]}
+      </div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:bold;font-size:14px;color:#fff">${u.name||'مستخدم'}</div>
+        <div style="color:#888;font-size:12px">${u.email||u.phone||'—'}</div>
+        <div style="color:#555;font-size:11px">آخر دخول: ${new Date(u.lastLogin).toLocaleDateString('ar-EG')}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+        <span style="background:rgba(0,188,212,0.1);border:1px solid #00bcd4;color:#00bcd4;padding:4px 10px;border-radius:20px;font-size:11px">💬 دردشة</span>
+        ${u.phone||u.email ? `<a href="https://wa.me/${formatIraqiPhone(u.phone||u.email)}" target="_blank" onclick="event.stopPropagation()" style="background:rgba(37,211,102,0.1);border:1px solid #25d366;color:#25d366;padding:4px 10px;border-radius:20px;font-size:11px;text-decoration:none">واتساب</a>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+window.filterUsers = () => {
+  const s = document.getElementById('users-search')?.value?.trim() || '';
+  const filtered = allUsers.filter(u => (u.name||'').includes(s)||(u.email||'').includes(s)||(u.phone||'').includes(s));
+  renderUsers(filtered);
+};
+
+window.openChat = (uid, name, sub, photo) => {
+  currentChatUser = { uid, name, sub, photo };
+  document.getElementById('chat-avatar').textContent = name[0];
+  document.getElementById('chat-name').textContent = name;
+  document.getElementById('chat-sub').textContent = sub || '';
+  if (chatUnsubscribe) chatUnsubscribe();
+  showAdminView('chat');
+};
+
+function renderChatMessages() {
+  if (!currentChatUser) return;
+  const chatId = [currentUser.uid, currentChatUser.uid].sort().join('_');
+  const con = document.getElementById('chat-messages');
+  if (!con) return;
+  if (chatUnsubscribe) chatUnsubscribe();
+  chatUnsubscribe = onSnapshot(
+    query(collection(db, 'chats', chatId, 'messages'), orderBy('createdAt', 'asc')),
+    snap => {
+      const msgs = snap.docs.map(d => d.data());
+      con.innerHTML = msgs.length ? msgs.map(m => {
+        const isMe = m.senderUid === currentUser.uid;
+        return `<div style="display:flex;flex-direction:column;align-items:${isMe?'flex-end':'flex-start'};gap:2px">
+          ${!isMe ? `<span style="color:#aaa;font-size:11px;margin-bottom:2px">${m.senderName||'زبون'}</span>` : '<span style="color:#00e676;font-size:11px;margin-bottom:2px;text-align:left">أنت</span>'}
+          <div style="max-width:78%;background:${isMe?'linear-gradient(135deg,#002a0f,#001a08)':'#1a1a2e'};border:1px solid ${isMe?'#00e676':'#2a2a3e'};border-radius:${isMe?'14px 4px 14px 14px':'4px 14px 14px 14px'};padding:10px 14px">
+            <div style="color:#fff;font-size:13px;line-height:1.5">${m.text}</div>
+            <div style="color:#555;font-size:10px;margin-top:4px">${new Date(m.createdAt).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'})}</div>
+          </div>
+        </div>`;
+      }).join('') : `<div style="text-align:center;color:#555;padding:20px">لا توجد رسائل بعد</div>`;
+      con.scrollTop = con.scrollHeight;
+    }
+  );
+}
+
+window.sendChatMsg = async () => {
+  const input = document.getElementById('chat-input');
+  const text = input?.value?.trim();
+  if (!text || !currentChatUser) return;
+  input.value = '';
+  const chatId = [currentUser.uid, currentChatUser.uid].sort().join('_');
+  await addDoc(collection(db, 'chats', chatId, 'messages'), {
+    text, senderUid: currentUser.uid, senderName: 'أدمن',
+    createdAt: new Date().toISOString()
+  });
+  // حفظ معلومات الدردشة
+  await setDoc(doc(db, 'chats', chatId), {
+    adminUid: currentUser.uid, userUid: currentChatUser.uid,
+    userName: currentChatUser.name, lastMsg: text,
+    updatedAt: new Date().toISOString()
+  }, { merge: true });
+};
+
+window.sendBroadcast = async () => {
+  const text = document.getElementById('broadcast-msg')?.value?.trim();
+  if (!text) { showToast('اكتب نص الرسالة', 'error'); return; }
+
+  // جمع كل الأرقام من المصادر الثلاث
+  const phones = new Set();
+
+  // 1. من المستخدمين المسجلين
+  allUsers.forEach(u => { if (u.phone) phones.add({ phone: formatIraqiPhone(u.phone), name: u.name || 'مستخدم' }); });
+
+  // 2. من طلبات الصيانة والتنصيب
+  const reqSnap = await getDocs(collection(db, 'maintenance_requests'));
+  reqSnap.docs.forEach(d => {
+    const r = d.data();
+    if (r.phone) phones.add({ phone: formatIraqiPhone(r.phone), name: r.clientName || 'زبون' });
+  });
+
+  // 3. من قائمة العملاء
+  clients.forEach(c => { if (c.phone) phones.add({ phone: formatIraqiPhone(c.phone), name: c.name || 'عميل' }); });
+
+  const allPhones = [...phones];
+  if (!allPhones.length) { showToast('لا يوجد أرقام هواتف', 'error'); return; }
+  if (!confirm(`إرسال رسالة لـ ${allPhones.length} شخص عبر واتساب؟`)) return;
+
+  allPhones.forEach((p, i) => {
+    const msg = encodeURIComponent(`عزيزنا ${p.name} 👋\n\n${text}\n\n_فريق خدمة عملاء العدسة_ 🎥`);
+    setTimeout(() => window.open(`https://wa.me/${p.phone}?text=${msg}`, '_blank'), i * 1500);
+  });
+  document.getElementById('broadcast-msg').value = '';
+  showToast(`جاري إرسال لـ ${allPhones.length} شخص ✓`);
+};
+async function loadMessagesView() {
+  const select = document.getElementById('msg-client-select');
+  if (!select) return;
+
+  // جمع كل الأشخاص من المصادر الثلاث
+  const phonesMap = new Map();
+  clients.forEach(c => { if (c.phone) phonesMap.set(formatIraqiPhone(c.phone), `${c.name} — ${c.clientId||''}`); });
+  const reqSnap = await getDocs(collection(db, 'maintenance_requests'));
+  reqSnap.docs.forEach(d => {
+    const r = d.data();
+    if (r.phone) phonesMap.set(formatIraqiPhone(r.phone), `${r.clientName||'زبون'} — ${r.type==='install'?'تنصيب':'صيانة'}`);
+  });
+  allUsers.forEach(u => { if (u.phone) phonesMap.set(formatIraqiPhone(u.phone), u.name||'مستخدم'); });
+
+  select.innerHTML = '<option value="">-- اختر شخص --</option>' +
+    [...phonesMap.entries()].map(([phone, name]) =>
+      `<option value="${phone}" data-name="${name}">${name} — ${phone}</option>`
+    ).join('');
+}
+
+window.sendMsgToClient = () => {
+  const select = document.getElementById('msg-client-select');
+  const phone = select.value;
+  const name = select.options[select.selectedIndex]?.dataset?.name || '';
+  const text = document.getElementById('msg-text-single').value.trim();
+  if (!phone) { showToast('اختر زبوناً أولاً', 'error'); return; }
+  if (!text) { showToast('اكتب نص الرسالة', 'error'); return; }
+  const msg = encodeURIComponent(`${text}\n\n_فريق خدمة عملاء العدسة_ 🎥`);
+  window.open(`https://wa.me/${formatIraqiPhone(phone)}?text=${msg}`, '_blank');
+  showToast(`تم فتح واتساب للزبون ${name} ✓`);
+};
+
+window.sendMsgToAll = async () => {
+  const text = document.getElementById('msg-text-all').value.trim();
+  if (!text) { showToast('اكتب نص الرسالة', 'error'); return; }
+
+  // جمع كل الأرقام من المصادر الثلاث بدون تكرار
+  const phonesMap = new Map();
+
+  // 1. من العملاء المسجلين
+  clients.forEach(c => { if (c.phone) phonesMap.set(formatIraqiPhone(c.phone), c.name || 'عميل'); });
+
+  // 2. من طلبات الصيانة والتنصيب
+  const reqSnap = await getDocs(collection(db, 'maintenance_requests'));
+  reqSnap.docs.forEach(d => {
+    const r = d.data();
+    if (r.phone) phonesMap.set(formatIraqiPhone(r.phone), r.clientName || 'زبون');
+  });
+
+  // 3. من المستخدمين المسجلين
+  allUsers.forEach(u => { if (u.phone) phonesMap.set(formatIraqiPhone(u.phone), u.name || 'مستخدم'); });
+
+  const allPhones = [...phonesMap.entries()];
+  if (!allPhones.length) { showToast('لا يوجد أرقام هواتف', 'error'); return; }
+  if (!confirm(`سيتم فتح واتساب لـ ${allPhones.length} شخص. هل تريد المتابعة؟`)) return;
+
+  allPhones.forEach(([phone, name], i) => {
+    const msg = encodeURIComponent(`عزيزنا ${name} 👋\n\n${text}\n\n_فريق خدمة عملاء العدسة_ 🎥`);
+    setTimeout(() => window.open(`https://wa.me/${phone}?text=${msg}`, '_blank'), i * 1500);
+  });
+  showToast(`جاري إرسال لـ ${allPhones.length} شخص ✓`);
+};
+async function loadAdmins() {
+  const snap = await getDocs(collection(db, 'admins'));
+  const admins = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  const approved = admins.filter(a => a.status === 'approved');
+  const pending = admins.filter(a => a.status === 'pending');
+
+  const con = document.getElementById('admins-list');
+  if (con) {
+    if (!approved.length) { con.innerHTML = `<div class="empty-state"><div>لا يوجد أدمن</div></div>`; }
+    else con.innerHTML = approved.map(a => `
+      <div class="admin-card">
+        <div class="admin-avatar">${(a.name||a.email||'أ')[0].toUpperCase()}</div>
+        <div class="admin-info">
+          <div class="admin-name">${a.name||'—'} ${a.uid===currentUser.uid?'<span class="admin-you">(أنت)</span>':''}</div>
+          <div class="admin-email">${a.email||a.phone||'—'}</div>
+        </div>
+        ${a.uid !== currentUser.uid ? `<button class="admin-del" onclick="removeAdmin('${a.id}')">حذف</button>` : ''}
+      </div>`).join('');
+  }
+
+  const pcon = document.getElementById('pending-admins-list');
+  if (pcon) {
+    if (!pending.length) { pcon.innerHTML = `<div style="color:#555;font-size:13px;padding:10px">لا توجد طلبات معلقة</div>`; }
+    else pcon.innerHTML = pending.map(a => `
+      <div class="admin-card">
+        <div class="admin-avatar" style="border-color:#ffaa00;color:#ffaa00;background:rgba(255,170,0,0.1)">${(a.name||a.email||'أ')[0].toUpperCase()}</div>
+        <div class="admin-info">
+          <div class="admin-name">${a.name||'—'}</div>
+          <div class="admin-email">${a.email||a.phone||'—'}</div>
+        </div>
+        <div style="display:flex;gap:6px">
+          <button onclick="approveAdmin('${a.id}')" style="background:rgba(0,230,118,0.1);border:1px solid #00e676;color:#00e676;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:12px;font-family:inherit">قبول</button>
+          <button onclick="removeAdmin('${a.id}')" style="background:transparent;border:1px solid #ff4444;color:#ff4444;padding:6px 10px;border-radius:8px;cursor:pointer;font-size:12px;font-family:inherit">رفض</button>
+        </div>
+      </div>`).join('');
+  }
+}
+
+window.addAdmin = async () => {
+  const input = document.getElementById('new-admin-input').value.trim();
+  if (!input) return;
+  showToast('تم إرسال دعوة الأدمن - سيظهر عند تسجيل دخوله ✓');
+  document.getElementById('new-admin-input').value = '';
+};
+
+window.approveAdmin = async id => {
+  try {
+    await updateDoc(doc(db, 'admins', id), { status: 'approved' });
+    showToast('تم قبول الأدمن ✓');
+    loadAdmins();
+  } catch(e) { showToast('خطأ', 'error'); }
+};
+
+window.removeAdmin = async id => {
+  if (!confirm('هل تريد حذف هذا الأدمن؟')) return;
+  try {
+    await deleteDoc(doc(db, 'admins', id));
+    showToast('تم الحذف');
+    loadAdmins();
+  } catch(e) { showToast('خطأ', 'error'); }
+};
+
+// ==================== UTILS ====================
+function getWS(endDate) {
+  if (!endDate) return { label:'غير محدد', color:'#888', bg:'#1a1a1a' };
+  const diff = Math.ceil((new Date(endDate) - new Date()) / 86400000);
+  if (diff < 0) return { label:'منتهية', color:'#ff4444', bg:'#2a0000' };
+  if (diff <= 30) return { label:'تنتهي خلال '+diff+' يوم', color:'#ffaa00', bg:'#2a1a00' };
+  return { label:'متبقي '+diff+' يوم', color:'#00e676', bg:'#002a0f' };
+}
+function fmtDate(s) { if (!s) return '—'; return new Date(s).toLocaleDateString('ar-EG', {year:'numeric', month:'long', day:'numeric'}); }
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.background = type==='error'?'#ff4444':'#00e676'; t.style.color = type==='error'?'#fff':'#000';
+  t.style.display = 'block'; setTimeout(() => t.style.display = 'none', 3000);
+}
+function updateStats() {
+  const el = id => document.getElementById(id);
+  if(el('stat-total')) el('stat-total').textContent = clients.length;
+  if(el('stat-active')) el('stat-active').textContent = clients.filter(c => getWS(c.warrantyEnd).color==='#00e676').length;
+  if(el('stat-expiring')) el('stat-expiring').textContent = clients.filter(c => getWS(c.warrantyEnd).color==='#ffaa00').length;
+  if(el('stat-expired')) el('stat-expired').textContent = clients.filter(c => getWS(c.warrantyEnd).color==='#ff4444').length;
+  if(el('stat-revenue')) el('stat-revenue').textContent = (clients.length * PRICE).toLocaleString('ar-DZ') + ' دج';
+}
+window.filterAndGo = f => { currentFilter = f; showAdminView('list'); };
+window.setFilter = f => {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('filter-'+f)?.classList.add('active');
+  renderList();
+};
+window.updateWarrantyPreview = () => {
+  const d = document.getElementById('f-date')?.value;
+  const p = document.getElementById('warranty-preview');
+  if (d && p) { const end = new Date(d); end.setFullYear(end.getFullYear()+1); p.textContent = '✅ الضمان ينتهي في: ' + fmtDate(end.toISOString().split('T')[0]); p.style.display = 'block'; }
+  else if (p) p.style.display = 'none';
+};
+window.getGPS = () => {
+  const btn = document.getElementById('gps-btn');
+  const status = document.getElementById('gps-status');
+  if (!navigator.geolocation) { showToast('المتصفح لا يدعم GPS', 'error'); return; }
+  btn.textContent = '⏳'; btn.disabled = true;
+  status.style.display = 'block'; status.style.color = '#888'; status.textContent = '📡 جاري تحديد موقعك...';
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude.toFixed(6), lng = pos.coords.longitude.toFixed(6);
+    document.getElementById('f-location').value = lat + ',' + lng;
+    btn.textContent = '✅'; btn.disabled = false;
+    status.style.color = '#00e676'; status.textContent = `✅ تم: ${lat}, ${lng}`;
+    const mapDiv = document.getElementById('map-preview');
+    mapDiv.style.display = 'block';
+    mapDiv.innerHTML = `<iframe width="100%" height="160" frameborder="0" style="border:0;border-radius:8px" src="https://maps.google.com/maps?q=${lat},${lng}&z=15&output=embed" allowfullscreen></iframe>`;
+  }, () => { btn.textContent = '📍 GPS'; btn.disabled = false; status.style.color = '#ff4444'; status.textContent = '❌ تعذر تحديد الموقع'; }, { enableHighAccuracy: true, timeout: 10000 });
+};
+function renderList() {
+  const search = (document.getElementById('search-input')?.value||'').trim();
+  const filtered = clients.filter(c => {
+    const m = c.name.includes(search)||c.phone.includes(search)||(c.address||'').includes(search)||(c.clientId||'').includes(search);
+    if (!m) return false;
+    if (currentFilter==='all') return true;
+    const s = getWS(c.warrantyEnd);
+    if (currentFilter==='active') return s.color==='#00e676';
+    if (currentFilter==='expiring') return s.color==='#ffaa00';
+    if (currentFilter==='expired') return s.color==='#ff4444';
+    return true;
+  });
+  const con = document.getElementById('client-list');
+  if (!con) return;
+  if (!filtered.length) { con.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div>لا يوجد عملاء مطابقون</div><button class="big-btn" onclick="showAdminView('add')" style="max-width:200px">إضافة عميل</button></div>`; return; }
+  con.innerHTML = filtered.map(c => {
+    const ws = getWS(c.warrantyEnd);
+    return `<div class="client-card" onclick="openDetail('${c.id}')">
+      <div class="client-card-top">
+        <div class="avatar">${c.name[0]}</div>
+        <div class="client-info">
+          <div class="client-name">${c.name}</div>
+          <div class="client-phone">📞 ${c.phone}</div>
+          ${c.address?`<div class="client-addr">📍 ${c.address}</div>`:''}
+          ${c.clientId?`<div style="color:#7c4dff;font-size:11px;font-weight:bold">🪪 ${c.clientId}</div>`:''}
+        </div>
+        <div class="status-badge" style="background:${ws.bg};color:${ws.color};border-color:${ws.color}">${ws.label}</div>
+      </div>
+      <div class="client-card-bottom"><span>📷 ${c.cameras||0} كاميرا</span><span>🗓 ${fmtDate(c.installDate)}</span>${c.location?'<span>🗺️ موقع محدد</span>':''}</div>
+    </div>`;
+  }).join('');
+}
+window.openDetail = id => { selectedId = id; showAdminView('detail'); };
+function renderDetail() {
+  const c = clients.find(x => x.id===selectedId);
+  if (!c) { showAdminView('list'); return; }
+  const ws = getWS(c.warrantyEnd);
+  document.getElementById('detail-card').innerHTML = `
+    <div class="detail-header">
+      <div class="detail-avatar">${c.name[0]}</div>
+      <div>
+        <div class="detail-name">${c.name}</div>
+        <div class="detail-phone">📞 ${c.phone}</div>
+        ${c.clientId?`<div style="background:rgba(124,77,255,0.15);border:1px solid #7c4dff;color:#7c4dff;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:bold;display:inline-block;margin-top:4px">🪪 ${c.clientId}</div>`:''}
+      </div>
+      <div class="status-badge-lg" style="background:${ws.bg};color:${ws.color};border-color:${ws.color}">${ws.label}</div>
+    </div>
+    <div class="detail-grid">
+      <div class="detail-item"><span class="detail-lbl">📍 العنوان</span><span class="detail-val">${c.address||'—'}</span></div>
+      <div class="detail-item"><span class="detail-lbl">📷 الكاميرات</span><span class="detail-val">${c.cameras||0} كاميرا</span></div>
+      <div class="detail-item"><span class="detail-lbl">🗓 تاريخ التركيب</span><span class="detail-val">${fmtDate(c.installDate)}</span></div>
+      <div class="detail-item"><span class="detail-lbl">📅 انتهاء الضمان</span><span class="detail-val">${fmtDate(c.warrantyEnd)}</span></div>
+      <div class="detail-item"><span class="detail-lbl">💰 سعر العقد</span><span class="detail-val green">${PRICE.toLocaleString()} دج</span></div>
+      ${c.clientId?`<div class="detail-item"><span class="detail-lbl">🪪 رقم العميل</span><span class="detail-val" style="color:#7c4dff;font-weight:bold;font-size:16px">${c.clientId}</span></div>`:''}
+      ${c.notes?`<div class="detail-item full"><span class="detail-lbl">📝 ملاحظات</span><span class="detail-val">${c.notes}</span></div>`:''}
+      ${c.location?`<div class="detail-item full"><span class="detail-lbl">🗺️ الموقع</span><div style="border-radius:8px;overflow:hidden;margin-top:6px"><iframe width="100%" height="160" frameborder="0" style="border:0" src="https://maps.google.com/maps?q=${c.location.lat},${c.location.lng}&z=15&output=embed" allowfullscreen></iframe></div><a href="https://maps.google.com/maps?q=${c.location.lat},${c.location.lng}" target="_blank" style="color:#00e676;font-size:12px;margin-top:6px;display:inline-block">🔗 فتح في Google Maps</a></div>`:''}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <a href="https://wa.me/${formatIraqiPhone(c.phone)}" target="_blank" style="flex:1;background:rgba(37,211,102,0.1);border:1px solid #25d366;color:#25d366;padding:10px;border-radius:10px;text-align:center;font-weight:bold;font-size:13px;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#25d366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        واتساب
+      </a>
+      <button onclick="sendWhatsAppWelcome('${c.name}','${c.phone}','${c.clientId||''}')" style="flex:1;background:rgba(37,211,102,0.1);border:1px solid #25d366;color:#25d366;padding:10px;border-radius:10px;font-weight:bold;font-size:13px;cursor:pointer;font-family:inherit">
+        📨 إرسال ترحيب
+      </button>
+    </div>`;
+  const h = c.serviceHistory||[];
+  document.getElementById('service-history').innerHTML = !h.length ? '' :
+    `<div class="history-title">📋 سجل الصيانة</div>` +
+    h.map(s=>`<div class="history-item"><div class="history-date">${new Date(s.date).toLocaleDateString('ar-EG')} — ${s.admin||''}</div><div class="history-note">${s.note}</div></div>`).join('');
+}
+
+// ---- AUTH FUNCTIONS ----
+window.loginWithGoogle = async () => {
+  const btn = document.getElementById('google-btn');
+  btn.textContent = '⏳ جاري...'; btn.disabled = true;
+  try { await signInWithPopup(auth, googleProvider); }
+  catch(e) { btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/></svg> تسجيل الدخول بـ Google'; btn.disabled = false; showError('فشل: ' + e.message); }
+};
+
+window.loginWithGoogleNew = async () => {
+  const btn = document.getElementById('google-btn2');
+  btn.textContent = '⏳ جاري...'; btn.disabled = true;
+  try {
+    const newProvider = new GoogleAuthProvider();
+    newProvider.setCustomParameters({ prompt: 'select_account' });
+    await signInWithPopup(auth, newProvider);
+  } catch(e) {
+    btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/></svg> تسجيل بحساب Google آخر';
+    btn.disabled = false; showError('فشل: ' + e.message);
+  }
+};
+window.sendOTP = async () => {
+  const phone = document.getElementById('phone-input').value.trim();
+  if (!phone || phone.length < 10) { showError('أدخل رقم هاتف صحيح مثل +213...'); return; }
+  const btn = document.getElementById('send-otp-btn'); btn.textContent = '⏳'; btn.disabled = true;
+  try {
+    if (!window.recaptchaVerifier) window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { size: 'invisible' });
+    confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
+    document.getElementById('phone-step1').style.display = 'none';
+    document.getElementById('phone-step2').style.display = 'block';
+    document.getElementById('phone-display').textContent = phone;
+    hideError();
+  } catch(e) { btn.textContent = 'إرسال'; btn.disabled = false; showError('خطأ: ' + e.message); }
+};
+window.verifyOTP = async () => {
+  const otp = document.getElementById('otp-input').value.trim();
+  if (!otp || otp.length < 6) { showError('أدخل رمز التحقق'); return; }
+  const btn = document.querySelector('.verify-btn'); btn.textContent = '⏳'; btn.disabled = true;
+  try { await confirmationResult.confirm(otp); }
+  catch(e) { btn.textContent = 'تحقق'; btn.disabled = false; showError('رمز خاطئ'); }
+};
+window.resetPhone = () => {
+  document.getElementById('phone-step1').style.display = 'block';
+  document.getElementById('phone-step2').style.display = 'none';
+  document.getElementById('send-otp-btn').textContent = 'إرسال';
+  document.getElementById('send-otp-btn').disabled = false;
+  confirmationResult = null;
+};
+window.doLogout = () => signOut(auth);
+function showError(msg) { const el = document.getElementById('login-error'); el.textContent = msg; el.style.display = 'block'; }
+function hideError() { document.getElementById('login-error').style.display = 'none'; }
+</script>
+</body>
+</html>
